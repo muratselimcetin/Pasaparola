@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Zıt Anlamlı Kelimeler - Pasaparola</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --card-bg: #ffffff;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --correct: #22c55e;
+            --wrong: #ef4444;
+            --pass: #f59e0b;
+            --active: #8b5cf6;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            background: var(--pass);
+            color: #0f172a;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-box.timer {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .sound-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding: 30px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .start-screen h1 {
+            font-size: 2.3rem;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .start-screen p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            max-width: 750px;
+            margin: 0 auto 35px;
+            text-align: left;
+        }
+
+        .rule-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 16px;
+        }
+
+        .rule-card h3 {
+            font-size: 1rem;
+            margin-bottom: 6px;
+            color: var(--primary-dark);
+        }
+
+        .rule-card p {
+            font-size: 0.9rem;
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .mode-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* Game Area */
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 25px;
+            align-items: center;
+        }
+
+        @media (max-width: 850px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Pasaparola Wheel */
+        .wheel-container {
+            position: relative;
+            width: 360px;
+            height: 360px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 420px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        .center-letter-display {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.08), 0 8px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 4px solid var(--active);
+        }
+
+        .center-letter-display .big-letter {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--active);
+            line-height: 1;
+        }
+
+        .center-letter-display .sub-text {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .letter-node {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: white;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .letter-node.active {
+            background: var(--active);
+            transform: scale(1.32);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.8);
+            z-index: 10;
+            border: 2px solid white;
+        }
+
+        .letter-node.correct {
+            background: var(--correct);
+        }
+
+        .letter-node.wrong {
+            background: var(--wrong);
+        }
+
+        .letter-node.pass {
+            background: var(--pass);
+            color: #0f172a;
+        }
+
+        /* Question Card */
+        .question-panel {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: #ede9fe;
+            color: var(--active);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .turn-indicator {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .question-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 5px solid var(--active);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .target-word {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .target-word span {
+            color: var(--primary);
+            text-decoration: underline;
+            text-decoration-thickness: 3px;
+            text-underline-offset: 4px;
+        }
+
+        .clue-text {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .option-btn .opt-prefix {
+            background: #e2e8f0;
+            color: #334155;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .option-btn.selected-correct {
+            background: #dcfce7;
+            border-color: var(--correct);
+            color: #14532d;
+        }
+
+        .option-btn.selected-correct .opt-prefix {
+            background: var(--correct);
+            color: white;
+        }
+
+        .option-btn.selected-wrong {
+            background: #fee2e2;
+            border-color: var(--wrong);
+            color: #7f1d1d;
+        }
+
+        .option-btn.selected-wrong .opt-prefix {
+            background: var(--wrong);
+            color: white;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            gap: 10px;
+        }
+
+        .btn-pass {
+            background: #fef3c7;
+            color: #b45309;
+            border: 2px solid #f59e0b;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-pass:hover:not(:disabled) {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-finish {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-finish:hover {
+            background: #e2e8f0;
+        }
+
+        /* Feedback Toast inside panel */
+        .feedback-banner {
+            min-height: 28px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: center;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        /* Report Screen */
+        .report-screen {
+            text-align: center;
+        }
+
+        .stars {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .report-screen h2 {
+            font-size: 2rem;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .report-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 650px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .sum-card {
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+        }
+
+        .sum-card .num {
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .sum-card.score { background: #eff6ff; color: #1d4ed8; }
+        .sum-card.correct { background: #dcfce7; color: #15803d; }
+        .sum-card.wrong { background: #fee2e2; color: #b91c1c; }
+        .sum-card.empty { background: #fef3c7; color: #b45309; }
+
+        .report-table-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.92rem;
+        }
+
+        th {
+            background: #f8fafc;
+            position: sticky;
+            top: 0;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status-pill.correct { background: #dcfce7; color: #15803d; }
+        .status-pill.wrong { background: #fee2e2; color: #b91c1c; }
+        .status-pill.pass { background: #fef3c7; color: #b45309; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">
+            🎡 PASAPAROLA <span>4. Sınıf Türkçe</span>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-box" title="Toplam Puan">⭐ Puan: <span id="scoreDisplay">0</span></div>
+            <div class="stat-box" title="Doğru Sayısı">✅ <span id="correctDisplay">0</span></div>
+            <div class="stat-box" title="Yanlış Sayısı">❌ <span id="wrongDisplay">0</span></div>
+            <div class="stat-box timer" id="timerBox">⏱️ <span id="timerDisplay">03:00</span></div>
+            <button class="sound-btn" id="soundToggle" title="Sesi Aç/Kapat">🔊</button>
+        </div>
+    </header>
+
+    <!-- BAŞLANGIÇ EKRANI -->
+    <div id="startScreen" class="screen start-screen active">
+        <h1>Zıt Anlamlı Kelimeler Pasaparola</h1>
+        <p>Çemberdeki her harf için verilen kelimenin <strong>zıt anlamlısını</strong> bul! Cevabın mutlaka çemberdeki aktif harfle başlamalıdır.</p>
+        
+        <div class="rules-grid">
+            <div class="rule-card">
+                <h3>🎯 Nasıl Oynanır?</h3>
+                <p>Ekranda verilen kelimenin zıt anlamlısını alttaki 4 şıktan tıklayarak seç.</p>
+            </div>
+            <div class="rule-card">
+                <h3>⏭️ Pas Hakkı</h3>
+                <p>Emin olmadığın sorularda <strong>"Pas Geç"</strong> butonuna bas, o harfe sonraki turda tekrar dön!</p>
+            </div>
+            <div class="rule-card">
+                <h3>🏆 Puanlama</h3>
+                <p>Her doğru cevap <strong>+10 puan</strong> kazandırır. Yanlış cevap puan düşürmez.</p>
+            </div>
+        </div>
+
+        <div class="mode-buttons">
+            <button class="btn btn-primary" onclick="startGame(true)">⏱️ Süreli Yarışma (3 Dakika)</button>
+            <button class="btn btn-secondary" onclick="startGame(false)">🧘 Süresiz Alıştırma</button>
+        </div>
+    </div>
+
+    <!-- OYUN EKRANI -->
+    <div id="gameScreen" class="screen">
+        <div class="game-layout">
+            <!-- Sol Taraf: Harf Çemberi -->
+            <div class="wheel-container" id="wheelContainer">
+                <div class="center-letter-display">
+                    <div class="big-letter" id="centerLetter">A</div>
+                    <div class="sub-text">Harfi İle Başlar</div>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Soru ve Şıklar -->
+            <div class="question-panel">
+                <div class="question-header">
+                    <span class="badge" id="letterBadge">A HARFİ</span>
+                    <span class="turn-indicator" id="progressText">1 / 26 Harf</span>
+                </div>
+
+                <div class="question-box">
+                    <div class="target-word">"<span id="wordText">KAPALI</span>" kelimesinin zıt anlamlısı nedir?</div>
+                    <div class="clue-text" id="clueText">İpucu: Önünde engel bulunmayan, serbest olan.</div>
+                </div>
+
+                <div class="options-grid" id="optionsContainer">
+                    <!-- Seçenekler JS ile doldurulacak -->
+                </div>
+
+                <div class="feedback-banner" id="feedbackBanner"></div>
+
+                <div class="action-row">
+                    <button class="btn-pass" id="passBtn" onclick="passQuestion()">⏭️ Pas Geç (Sonra Sor)</button>
+                    <button class="btn-finish" onclick="endGame()">🏁 Oyunu Bitir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OYUN SONU RAPOR EKRANI -->
+    <div id="reportScreen" class="screen report-screen">
+        <div class="stars" id="reportStars">⭐⭐⭐</div>
+        <h2 id="reportTitle">Tebrikler, Harika İş Çıkardın!</h2>
+        <p class="report-subtitle" id="reportSubtitle">4. Sınıf Zıt Anlamlı Kelimeler performans raporun aşağıdadır.</p>
+
+        <div class="summary-cards">
+            <div class="sum-card score"><span class="num" id="finalScore">0</span>Toplam Puan</div>
+            <div class="sum-card correct"><span class="num" id="finalCorrect">0</span>Doğru</div>
+            <div class="sum-card wrong"><span class="num" id="finalWrong">0</span>Yanlış</div>
+            <div class="sum-card empty"><span class="num" id="finalEmpty">0</span>Boş / Pas</div>
+        </div>
+
+        <div class="report-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Harf</th>
+                        <th>Sorulan Kelime</th>
+                        <th>Senin Cevabın</th>
+                        <th>Doğru Zıt Anlamlısı</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn btn-primary" onclick="resetToMenu()">🔄 Tekrar Oyna</button>
+    </div>
+</div>
+
+<script>
+    // 4. Sınıf Müfredatına Uygun 26 Harflik Zıt Anlamlı Kelimeler Soru Havuzu
+    const questionsData = [
+        { letter: "A", word: "KAPALI", answer: "AÇIK", clue: "Önünde engel bulunmayan, örtülü olmayan.", options: ["AÇIK", "AYDINLIK", "AĞIR", "ACIKLI"] },
+        { letter: "B", word: "KÜÇÜK", answer: "BÜYÜK", clue: "Boyutları benzerlerinden daha fazla olan.", options: ["BOŞ", "BÜYÜK", "BEYAZ", "BARIŞ"] },
+        { letter: "C", word: "KORKAK", answer: "CESUR", clue: "Tehlikelerden çekinmeyen, yürekli.", options: ["CİMRİ", "CANLI", "CESUR", "CİDDİ"] },
+        { letter: "Ç", word: "TEMİZ", answer: "ÇİRKİN", clue: "Göze hoş görünmeyen, güzel karşıtı.", options: ["ÇALIŞKAN", "ÇOK", "ÇİRKİN", "ÇABUK"], overrideWord: "GÜZEL" },
+        { letter: "D", word: "YANLIŞ", answer: "DOĞRU", clue: "Gerçeğe ve kurallara uygun olan.", options: ["DAR", "DERİN", "DOĞRU", "DOLU"] },
+        { letter: "E", word: "YENİ", answer: "ESKİ", clue: "Üzerinden çok zaman geçmiş, yıpranmış.", options: ["EKSİK", "ESKİ", "ERKEN", "EĞRİ"] },
+        { letter: "F", word: "ZENGİN", answer: "FAKİR", clue: "Parası ve malı az olan, yoksul.", options: ["FAYDALI", "FARKLI", "FAKİR", "FAZLA"] },
+        { letter: "G", word: "GÜNDÜZ", answer: "GECE", clue: "Güneşin batmasından doğmasına kadar geçen karanlık süre.", options: ["GENÇ", "GENİŞ", "GECE", "GEÇ"] },
+        { letter: "H", word: "AĞIR", answer: "HAFİF", clue: "Tartıda az gelen, yükü az olan.", options: ["HASTA", "HIZLI", "HAFİF", "HAYAL"] },
+        { letter: "I", word: "SOĞUK", answer: "ILIK", clue: "Ne çok sıcak ne de çok soğuk olan.", options: ["ISRAK", "ILIK", "IŞIK", "IRAK"] },
+        { letter: "İ", word: "KÖTÜ", answer: "İYİ", clue: "Beğenilen, olumlu özelliklere sahip olan.", options: ["İNCE", "İLERİ", "İYİ", "İLK"] },
+        { letter: "K", word: "UZUN", answer: "KISA", clue: "Boyu az olan, uzun karşıtı.", options: ["KALIN", "KURU", "KISA", "KARANLIK"] },
+        { letter: "L", word: "BONKÖR", answer: "LÜZUMSUZ", clue: "Gerekli olmayan, gereksiz.", options: ["LÜZUMSUZ", "LEZZETLİ", "LOŞ", "LÜKS"], overrideWord: "GEREKLİ" },
+        { letter: "M", word: "ÜZGÜN", answer: "MUTLU", clue: "Sevinçli, kıvançlı hisseden.", options: ["MODERN", "MUTLU", "MİNİK", "MERT"] },
+        { letter: "N", word: "KABA", answer: "NAZİK", clue: "Başkalarına karşı saygılı ve ince davranan.", options: ["NADİR", "NAZİK", "NEMLİ", "NEŞELİ"] },
+        { letter: "O", word: "OLUMSUZ", answer: "OLUMLU", clue: "İyi sonuç veren, yapıcı, onaylayan.", options: ["ORTA", "OLUMLU", "OLGUN", "OYNAK"] },
+        { letter: "Ö", word: "ARKA", answer: "ÖN", clue: "Bir şeyin yüzünün dönük olduğu taraf.", options: ["ÖZGÜR", "ÖZEL", "ÖN", "ÖDÜL"] },
+        { letter: "P", word: "UCUZ", answer: "PAHALI", clue: "Fiyatı yüksek olan.", options: ["PARLAK", "PASAKLI", "PAHALI", "PÜRÜZSÜZ"] },
+        { letter: "R", word: "SOLUK", answer: "RENKLİ", clue: "Canlı renkleri olan.", options: ["RAHAT", "RENKLİ", "RESMİ", "RÜZGARLI"] },
+        { letter: "S", word: "KARIŞIK", answer: "SADE", clue: "Süsü ve gösterişi olmayan, yalın.", options: ["SERT", "SICAK", "SADE", "SAĞLAM"] },
+        { letter: "Ş", word: "ZAYIF", answer: "ŞİŞMAN", clue: "Vücudu kilolu, dolgun olan.", options: ["ŞANSLI", "ŞİŞMAN", "ŞEN", "ŞEFFAF"] },
+        { letter: "T", word: "ACI", answer: "TATLI", clue: "Şeker tadında olan.", options: ["TAZE", "TEMBEL", "TATLI", "TERS"] },
+        { letter: "U", word: "YAKIN", answer: "UZAK", clue: "Arada çok mesafe bulunan, ırak.", options: ["UYANIK", "UZUN", "UZAK", "USLU"] },
+        { letter: "Ü", word: "ALT", answer: "ÜST", clue: "Bir şeyin yukarıda kalan yanı.", options: ["ÜZÜCÜ", "ÜST", "ÜNLÜ", "ÜRETKEN"] },
+        { letter: "Y", word: "YAŞLI", answer: "YENİ", clue: "Hiç kullanılmamış olan.", options: ["YAVAŞ", "YUMUŞAK", "YENİ", "YÜKSEK"], overrideWord: "ESKİ" },
+        { letter: "Z", word: "KOLAY", answer: "ZOR", clue: "Sıkıntı ve güçlükle yapılan, güç.", options: ["ZAYIF", "ZENGİN", "ZOR", "ZARARLI"] }
+    ];
+
+    // Sorulan kelimeleri düzenle (overrideWord varsa onu kullan)
+    questionsData.forEach(q => {
+        if (q.overrideWord) q.word = q.overrideWord;
+    });
+
+    // Oyun Durumu
+    let gameState = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let isTimed = true;
+    let timeLeft = 180; // 3 dakika
+    let timerInterval = null;
+    let soundEnabled = true;
+    let isLocked = false;
+
+    // Web Audio API ile Basit Ses Efektleri
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(type) {
+        if (!soundEnabled) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        } else if (type === 'pass') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(400, now);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        }
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', function() {
+        soundEnabled = !soundEnabled;
+        this.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function buildWheel() {
+        const container = document.getElementById('wheelContainer');
+        // Eski harf düğümlerini temizle
+        container.querySelectorAll('.letter-node').forEach(n => n.remove());
+
+        const total = gameState.length;
+        const radius = container.offsetWidth / 2 - 24;
+        const centerX = container.offsetWidth / 2;
+        const centerY = container.offsetHeight / 2;
+
+        gameState.forEach((item, index) => {
+            const angle = (index / total) * (2 * Math.PI) - (Math.PI / 2); // 12 yönünden başla
+            const x = centerX + radius * Math.cos(angle) - 17;
+            const y = centerY + radius * Math.sin(angle) - 17;
+
+            const node = document.createElement('div');
+            node.className = 'letter-node';
+            node.id = `node-${index}`;
+            node.textContent = item.letter;
+            node.style.left = `${x}px`;
+            node.style.top = `${y}px`;
+            container.appendChild(node);
+        });
+    }
+
+    function startGame(timedMode) {
+        isTimed = timedMode;
+        score = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        currentIndex = 0;
+        timeLeft = 180;
+        isLocked = false;
+
+        gameState = questionsData.map(q => ({
+            ...q,
+            shuffledOptions: shuffleArray(q.options),
+            status: 'unanswered', // unanswered, pass, correct, wrong
+            userAnswer: null
+        }));
+
+        updateStatsBar();
+        switchScreen('gameScreen');
+        buildWheel();
+        renderQuestion();
+
+        clearInterval(timerInterval);
+        const timerBox = document.getElementById('timerBox');
+        if (isTimed) {
+            timerBox.style.display = 'flex';
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        } else {
+            timerBox.style.display = 'none';
+        }
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+        const secs = (timeLeft % 60).toString().padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    function updateStatsBar() {
+        document.getElementById('scoreDisplay').textContent = score;
+        document.getElementById('correctDisplay').textContent = correctCount;
+        document.getElementById('wrongDisplay').textContent = wrongCount;
+    }
+
+    function updateWheelNodes() {
+        gameState.forEach((item, idx) => {
+            const node = document.getElementById(`node-${idx}`);
+            if (!node) return;
+            node.className = 'letter-node';
+            if (item.status === 'correct') node.classList.add('correct');
+            else if (item.status === 'wrong') node.classList.add('wrong');
+            else if (item.status === 'pass') node.classList.add('pass');
+
+            if (idx === currentIndex) {
+                node.classList.add('active');
+            }
+        });
+    }
+
+    function renderQuestion() {
+        isLocked = false;
+        const currentQ = gameState[currentIndex];
+        updateWheelNodes();
+
+        document.getElementById('centerLetter').textContent = currentQ.letter;
+        document.getElementById('letterBadge').textContent = `${currentQ.letter} HARFİ`;
+        
+        const answeredTotal = gameState.filter(q => q.status === 'correct' || q.status === 'wrong').length;
+        document.getElementById('progressText').textContent = `Tamamlanan: ${answeredTotal} / ${gameState.length}`;
+
+        document.getElementById('wordText').textContent = currentQ.word;
+        document.getElementById('clueText').textContent = `İpucu: ${currentQ.clue}`;
+        document.getElementById('feedbackBanner').textContent = '';
+
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+        const prefixes = ['A', 'B', 'C', 'D'];
+
+        currentQ.shuffledOptions.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span class="opt-prefix">${prefixes[idx]}</span> <span>${opt}</span>`;
+            btn.onclick = () => handleAnswer(opt, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        // Eğer geriye sadece 1 soru kaldıysa Pas butonunu devre dışı bırak
+        const remainingCount = gameState.filter(q => q.status === 'unanswered' || q.status === 'pass').length;
+        document.getElementById('passBtn').disabled = remainingCount <= 1;
+    }
+
+    function handleAnswer(selectedOption, btnElement) {
+        if (isLocked) return;
+        isLocked = true;
+
+        const currentQ = gameState[currentIndex];
+        currentQ.userAnswer = selectedOption;
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(b => b.disabled = true);
+
+        const feedback = document.getElementById('feedbackBanner');
+
+        if (selectedOption === currentQ.answer) {
+            currentQ.status = 'correct';
+            btnElement.classList.add('selected-correct');
+            score += 10;
+            correctCount++;
+            feedback.style.color = '#15803d';
+            feedback.textContent = `🎉 Harika! "${currentQ.word}" kelimesinin zıttı "${currentQ.answer}" (+10 Puan)`;
+            playTone('correct');
+        } else {
+            currentQ.status = 'wrong';
+            btnElement.classList.add('selected-wrong');
+            wrongCount++;
+            // Doğru şıkkı da yeşil yak
+            allButtons.forEach(b => {
+                if (b.textContent.includes(currentQ.answer)) {
+                    b.classList.add('selected-correct');
+                }
+            });
+            feedback.style.color = '#b91c1c';
+            feedback.textContent = `❌ Yanlış! Doğru cevap "${currentQ.answer}" olacaktı.`;
+            playTone('wrong');
+        }
+
+        updateStatsBar();
+        updateWheelNodes();
+
+        setTimeout(() => {
+            moveToNextQuestion();
+        }, 1200);
+    }
+
+    function passQuestion() {
+        if (isLocked) return;
+        const currentQ = gameState[currentIndex];
+        currentQ.status = 'pass';
+        playTone('pass');
+        moveToNextQuestion();
+    }
+
+    function moveToNextQuestion() {
+        // Önce cevaplanmamış (unanswered veya pass) bir sonraki harfi bul
+        const total = gameState.length;
+        for (let offset = 1; offset <= total; offset++) {
+            const nextIdx = (currentIndex + offset) % total;
+            if (gameState[nextIdx].status === 'unanswered' || gameState[nextIdx].status === 'pass') {
+                currentIndex = nextIdx;
+                renderQuestion();
+                return;
+            }
+        }
+        // Hepsi cevaplandıysa oyunu bitir
+        endGame();
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        switchScreen('reportScreen');
+
+        const total = gameState.length;
+        const emptyCount = total - (correctCount + wrongCount);
+
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('finalCorrect').textContent = correctCount;
+        document.getElementById('finalWrong').textContent = wrongCount;
+        document.getElementById('finalEmpty').textContent = emptyCount;
+
+        // Yıldız ve Başlık Değerlendirmesi
+        const ratio = correctCount / total;
+        const starsEl = document.getElementById('reportStars');
+        const titleEl = document.getElementById('reportTitle');
+        if (ratio >= 0.85) {
+            starsEl.textContent = '⭐⭐⭐';
+            titleEl.textContent = 'Muhteşemsin! Tam Bir Kelime Ustasısın!';
+        } else if (ratio >= 0.5) {
+            starsEl.textContent = '⭐⭐';
+            titleEl.textContent = 'Tebrikler! Çok Güzel Bir Performans!';
+        } else {
+            starsEl.textContent = '⭐';
+            titleEl.textContent = 'Güzel Deneme! Tekrar Oynayarak Geliştirebilirsin.';
+        }
+
+        // Detaylı Rapor Tablosunu Doldur
+        const tbody = document.getElementById('reportTableBody');
+        tbody.innerHTML = '';
+
+        gameState.forEach(item => {
+            const tr = document.createElement('tr');
+            let statusBadge = '';
+            let userAnsText = item.userAnswer || '-';
+
+            if (item.status === 'correct') {
+                statusBadge = '<span class="status-pill correct">Doğru (+10)</span>';
+            } else if (item.status === 'wrong') {
+                statusBadge = '<span class="status-pill wrong">Yanlış</span>';
+            } else {
+                statusBadge = '<span class="status-pill pass">Boş / Pas</span>';
+            }
+
+            tr.innerHTML = `
+                <td><strong>${item.letter}</strong></td>
+                <td>${item.word}</td>
+                <td>${userAnsText}</td>
+                <td><strong>${item.answer}</strong></td>
+                <td>${statusBadge}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function resetToMenu() {
+        clearInterval(timerInterval);
+        switchScreen('startScreen');
+    }
+
+    // Pencere boyutu değişince çemberi yeniden hizala
+    window.addEventListener('resize', () => {
+        if (document.getElementById('gameScreen').classList.contains('active')) {
+            buildWheel();
+            updateWheelNodes();
+        }
+    });
+</script>
+</body>
+</html>
